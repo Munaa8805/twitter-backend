@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Twitter Clone REST API - Complete documentation for authentication, users, tweets, likes, and follow endpoints. Built with Node.js, Express, and MongoDB.">
+    <meta name="keywords" content="Twitter Clone, REST API, Node.js, Express, MongoDB, API Documentation">
+    <meta name="author" content="Twitter Clone Backend">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Twitter Clone REST API Documentation">
+    <meta property="og:description" content="Complete API documentation for the Twitter Clone backend - Auth, Users, Tweets, Likes, Follow.">
+    <meta property="og:type" content="website">
+    <title>Twitter Clone REST API | API Documentation</title>
+    <link rel="canonical" href="/">
+    <style>
+        :root {
+            --bg-dark: #0f0f23;
+            --bg-card: #1a1a2e;
+            --bg-card-hover: #252542;
+            --accent-cyan: #00d9ff;
+            --accent-purple: #a855f7;
+            --accent-pink: #ec4899;
+            --accent-green: #10b981;
+            --accent-orange: #f97316;
+            --accent-yellow: #eab308;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --get: #22c55e;
+            --post: #3b82f6;
+            --put: #eab308;
+            --delete: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .gradient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at 20% 0%, rgba(168, 85, 247, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 0%, rgba(0, 217, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 100%, rgba(236, 72, 153, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            padding: 3rem 0 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .badge-protected {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--accent-yellow);
+        }
+
+        .section {
+            margin: 2.5rem 0;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 1.5rem;
+            border-radius: 2px;
+        }
+
+        .section-auth .section-title::before { background: var(--accent-purple); }
+        .section-users .section-title::before { background: var(--accent-cyan); }
+        .section-tweets .section-title::before { background: var(--accent-pink); }
+        .section-likes .section-title::before { background: var(--accent-orange); }
+        .section-follow .section-title::before { background: var(--accent-green); }
+
+        .endpoint-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .endpoint-card:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.1);
+        }
+
+        .endpoint-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .method {
+            font-weight: 700;
+            font-size: 0.8rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+        }
+
+        .method-get { background: rgba(34, 197, 94, 0.2); color: var(--get); }
+        .method-post { background: rgba(59, 130, 246, 0.2); color: var(--post); }
+        .method-put { background: rgba(234, 179, 8, 0.2); color: var(--put); }
+        .method-delete { background: rgba(239, 68, 68, 0.2); color: var(--delete); }
+
+        .path {
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.95rem;
+            color: var(--accent-cyan);
+        }
+
+        .description {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .sub-section {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .sub-section h4 {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        pre {
+            background: #0d0d1a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            overflow-x: auto;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+
+        pre code {
+            font-family: 'Monaco', 'Consolas', monospace;
+        }
+
+        .json-key { color: var(--accent-pink); }
+        .json-string { color: var(--accent-green); }
+        .json-number { color: var(--accent-orange); }
+        .json-bool { color: var(--accent-cyan); }
+
+        footer {
+            text-align: center;
+            padding: 3rem 0 2rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .base-url {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: var(--accent-cyan);
+            margin: 1rem 0 2rem;
+            display: inline-block;
+        }
+
+        @media (max-width: 640px) {
+            header h1 { font-size: 1.75rem; }
+            .path { font-size: 0.8rem; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="gradient-bg"></div>
+    <div class="container">
+        <header>
+            <h1>Twitter Clone REST API</h1>
+            <p>Complete API documentation for authentication, users, tweets, likes, and follow endpoints</p>
+            <p>Built with Node.js, Express & MongoDB</p>
+            <div class="base-url">Base URL: /api/v1</div>
+        </header>
+
+        <!-- Auth Section -->
+        <section class="section section-auth">
+            <h2 class="section-title">Authentication</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1rem;">Base path: <code>/api/v1/auth</code></p>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-post">POST</span>
+                    <span class="path">/register</span>
+                </div>
+                <p class="description">Register a new user account.</p>
+                <div class="sub-section">
+                    <h4>Request Body</h4>
+                    <pre><code>{
+  "name": "johndoe",
+  "email": "john@example.com",
+  "password": "secret123"
+}</code></pre>
+                </div>
+                <div class="sub-section">
+                    <h4>Response (201)</h4>
+                    <pre><code>{
+  "success": true,
+  "token": "eyJhbGciOiJIUzI1NiIs...",
+  "user": {
+    "_id": "507f1f77bcf86cd799439011",
+    "name": "johndoe",
+    "email": "john@example.com",
+    "profilePicture": "",
+    "displayName": ""
+  }
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-post">POST</span>
+                    <span class="path">/login</span>
+                </div>
+                <p class="description">Login with email and password.</p>
+                <div class="sub-section">
+                    <h4>Request Body</h4>
+                    <pre><code>{
+  "email": "john@example.com",
+  "password": "secret123"
+}</code></pre>
+                </div>
+                <div class="sub-section">
+                    <h4>Response (200)</h4>
+                    <pre><code>{
+  "success": true,
+  "token": "eyJhbGciOiJIUzI1NiIs...",
+  "user": {
+    "_id": "507f1f77bcf86cd799439011",
+    "name": "johndoe",
+    "email": "john@example.com",
+    "profilePicture": "",
+    "displayName": ""
+  }
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-get">GET</span>
+                    <span class="path">/logout</span>
+                </div>
+                <p class="description">Logout and clear the auth cookie.</p>
+                <div class="sub-section">
+                    <h4>Response (200)</h4>
+                    <pre><code>{
+  "success": true,
+  "message": "Logged out successfully"
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-get">GET</span>
+                    <span class="path">/user</span>
+                    <span class="badge badge-protected">Protected</span>
+                </div>
+                <p class="description">Get the current authenticated user. Requires Bearer token.</p>
+                <div class="sub-section">
+                    <h4>Response (200)</h4>
+                    <pre><code>{
+  "success": true,
+  "token": "eyJhbGciOiJIUzI1NiIs...",
+  "user": {
+    "_id": "507f1f77bcf86cd799439011",
+    "name": "johndoe",
+    "email": "john@example.com",
+    "profilePicture": "",
+    "displayName": ""
+  }
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Users Section -->
+        <section class="section section-users">
+            <h2 class="section-title">Users</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1rem;">Base path: <code>/api/v1/users</code></p>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-get">GET</span>
+                    <span class="path">/name/:username</span>
+                </div>
+                <p class="description">Get user by username (name field).</p>
+                <div class="sub-section">
+                    <h4>Response (200)</h4>
+                    <pre><code>{
+  "success": true,
+  "user": {
+    "_id": "507f1f77bcf86cd799439011",
+    "name": "johndoe",
+    "email": "john@example.com",
+    "displayName": "John Doe",
+    "bio": "",
+    "followersCount": 10,
+    "followingCount": 5,
+    "tweetsCount": 42
+  }
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-get">GET</span>
+                    <span class="path">/:id</span>
+                </div>
+                <p class="description">Get user by ID.</p>
+                <div class="sub-section">
+                    <h4>Response (200)</h4>
+                    <pre><code>{
+  "success": true,
+  "user": {
+    "_id": "507f1f77bcf86cd799439011",
+    "name": "johndoe",
+    "email": "john@example.com",
+    "displayName": "John Doe",
+    "bio": "",
+    "followersCount": 10,
+    "followingCount": 5,
+    "tweetsCount": 42
+  }
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-put">PUT</span>
+                    <span class="path">/:id</span>
+                    <span class="badge badge-protected">Protected</span>
+                </div>
+                <p class="description">Update user profile. Only the owner can update.</p>
+                <div class="sub-section">
+                    <h4>Request Body</h4>
+                    <pre><code>{
+  "name": "newname",
+  "displayName": "New Display Name",
+  "bio": "My bio",
+  "profilePicture": "url",
+  "avatarUrl": "url",
+  "bannerUrl": "url"
+}</code></pre>
+                </div>
+                <div class="sub-section">
+                    <h4>Response (200)</h4>
+                    <pre><code>{
+  "success": true,
+  "user": { ... }
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-delete">DELETE</span>
+                    <span class="path">/:id</span>
+                    <span class="badge badge-protected">Protected</span>
+                </div>
+                <p class="description">Delete user. Only the owner can delete.</p>
+                <div class="sub-section">
+                    <h4>Response (200)</h4>
+                    <pre><code>{
+  "success": true,
+  "message": "User deleted successfully"
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tweets Section -->
+        <section class="section section-tweets">
+            <h2 class="section-title">Tweets</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1rem;">Base path: <code>/api/v1/tweets</code></p>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-get">GET</span>
+                    <span class="path">/explore</span>
+                </div>
+                <p class="description">Get global explore feed. Paginated: ?page=1&limit=20</p>
+                <div class="sub-section">
+                    <h4>Response (200)</h4>
+                    <pre><code>{
+  "success": true,
+  "tweets": [...],
+  "pagination": { "page": 1, "limit": 20, "total": 100 }
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-get">GET</span>
+                    <span class="path">/all</span>
+                </div>
+                <p class="description">Get all tweets. Paginated: ?page=1&limit=20</p>
+                <div class="sub-section">
+                    <h4>Response (200)</h4>
+                    <pre><code>{
+  "success": true,
+  "tweets": [...],
+  "pagination": { "page": 1, "limit": 20, "total": 100 }
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-get">GET</span>
+                    <span class="path">/timeline/feed</span>
+                    <span class="badge badge-protected">Protected</span>
+                </div>
+                <p class="description">Get timeline (tweets from followed users + own). Paginated.</p>
+                <div class="sub-section">
+                    <h4>Response (200)</h4>
+                    <pre><code>{
+  "success": true,
+  "tweets": [...],
+  "pagination": { "page": 1, "limit": 20, "total": 50 }
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-get">GET</span>
+                    <span class="path">/user/:userId</span>
+                </div>
+                <p class="description">Get tweets by user ID. Paginated: ?page=1&limit=20</p>
+                <div class="sub-section">
+                    <h4>Response (200)</h4>
+                    <pre><code>{
+  "success": true,
+  "tweets": [...],
+  "pagination": { "page": 1, "limit": 20, "total": 42 }
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-get">GET</span>
+                    <span class="path">/:id</span>
+                </div>
+                <p class="description">Get a single tweet by ID.</p>
+                <div class="sub-section">
+                    <h4>Response (200)</h4>
+                    <pre><code>{
+  "success": true,
+  "tweet": {
+    "_id": "...",
+    "content": "Hello world!",
+    "user": { "name": "johndoe", "displayName": "John" },
+    "likeCount": 5,
+    "replyCount": 2,
+    "retweetCount": 1
+  }
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-get">GET</span>
+                    <span class="path">/:id/replies</span>
+                </div>
+                <p class="description">Get replies to a tweet. Paginated.</p>
+                <div class="sub-section">
+                    <h4>Response (200)</h4>
+                    <pre><code>{
+  "success": true,
+  "replies": [...],
+  "pagination": { "page": 1, "limit": 20, "total": 10 }
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-post">POST</span>
+                    <span class="path">/</span>
+                    <span class="badge badge-protected">Protected</span>
+                </div>
+                <p class="description">Create a new tweet.</p>
+                <div class="sub-section">
+                    <h4>Request Body</h4>
+                    <pre><code>{
+  "content": "My first tweet!",
+  "media": [{ "url": "https://...", "type": "image" }],
+  "parentTweetId": "optional-reply-to-id",
+  "quoteOf": "optional-quote-id",
+  "hashtags": ["nodejs", "api"],
+  "mentions": ["userId1", "userId2"]
+}</code></pre>
+                </div>
+                <div class="sub-section">
+                    <h4>Response (201)</h4>
+                    <pre><code>{
+  "success": true,
+  "tweet": { "_id": "...", "content": "...", "user": {...} }
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-put">PUT</span>
+                    <span class="path">/:id</span>
+                    <span class="badge badge-protected">Protected</span>
+                </div>
+                <p class="description">Update a tweet. Only the author can update.</p>
+                <div class="sub-section">
+                    <h4>Request Body</h4>
+                    <pre><code>{
+  "content": "Updated content",
+  "media": [],
+  "hashtags": []
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-delete">DELETE</span>
+                    <span class="path">/:id</span>
+                    <span class="badge badge-protected">Protected</span>
+                </div>
+                <p class="description">Delete a tweet. Only the author can delete.</p>
+                <div class="sub-section">
+                    <h4>Response (200)</h4>
+                    <pre><code>{
+  "success": true,
+  "message": "Tweet deleted successfully"
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-post">POST</span>
+                    <span class="path">/:id/retweet</span>
+                    <span class="badge badge-protected">Protected</span>
+                </div>
+                <p class="description">Retweet a tweet.</p>
+                <div class="sub-section">
+                    <h4>Response (201)</h4>
+                    <pre><code>{
+  "success": true,
+  "tweet": { "retweetOf": {...}, "user": {...} }
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-post">POST</span>
+                    <span class="path">/:id/quote</span>
+                    <span class="badge badge-protected">Protected</span>
+                </div>
+                <p class="description">Create a quote tweet (retweet with added content).</p>
+                <div class="sub-section">
+                    <h4>Request Body</h4>
+                    <pre><code>{
+  "content": "Adding my thoughts to this tweet!"
+}</code></pre>
+                </div>
+                <div class="sub-section">
+                    <h4>Response (201)</h4>
+                    <pre><code>{
+  "success": true,
+  "tweet": { "content": "...", "quoteOf": {...}, "user": {...} }
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Likes Section -->
+        <section class="section section-likes">
+            <h2 class="section-title">Likes</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1rem;">Base path: <code>/api/v1/likes</code></p>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-post">POST</span>
+                    <span class="path">/:id</span>
+                    <span class="badge badge-protected">Protected</span>
+                </div>
+                <p class="description">Like a tweet. :id is the tweet ID.</p>
+                <div class="sub-section">
+                    <h4>Response (201)</h4>
+                    <pre><code>{
+  "success": true,
+  "message": "Tweet liked"
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-delete">DELETE</span>
+                    <span class="path">/:id</span>
+                    <span class="badge badge-protected">Protected</span>
+                </div>
+                <p class="description">Unlike a tweet.</p>
+                <div class="sub-section">
+                    <h4>Response (200)</h4>
+                    <pre><code>{
+  "success": true,
+  "message": "Tweet unliked"
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-get">GET</span>
+                    <span class="path">/:id/check</span>
+                    <span class="badge badge-protected">Protected</span>
+                </div>
+                <p class="description">Check if current user has liked the tweet.</p>
+                <div class="sub-section">
+                    <h4>Response (200)</h4>
+                    <pre><code>{
+  "success": true,
+  "liked": true
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-get">GET</span>
+                    <span class="path">/:id/users</span>
+                </div>
+                <p class="description">Get users who liked the tweet. Paginated.</p>
+                <div class="sub-section">
+                    <h4>Response (200)</h4>
+                    <pre><code>{
+  "success": true,
+  "users": [...],
+  "pagination": { "page": 1, "limit": 20, "total": 15 }
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Follow Section -->
+        <section class="section section-follow">
+            <h2 class="section-title">Follow</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1rem;">Base path: <code>/api/v1/follow</code></p>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-post">POST</span>
+                    <span class="path">/:id</span>
+                    <span class="badge badge-protected">Protected</span>
+                </div>
+                <p class="description">Follow a user. :id is the user ID to follow.</p>
+                <div class="sub-section">
+                    <h4>Response (201)</h4>
+                    <pre><code>{
+  "success": true,
+  "message": "User followed"
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-delete">DELETE</span>
+                    <span class="path">/:id</span>
+                    <span class="badge badge-protected">Protected</span>
+                </div>
+                <p class="description">Unfollow a user.</p>
+                <div class="sub-section">
+                    <h4>Response (200)</h4>
+                    <pre><code>{
+  "success": true,
+  "message": "User unfollowed"
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-get">GET</span>
+                    <span class="path">/:id/following</span>
+                </div>
+                <p class="description">Get users that :id follows. Paginated.</p>
+                <div class="sub-section">
+                    <h4>Response (200)</h4>
+                    <pre><code>{
+  "success": true,
+  "users": [...],
+  "pagination": { "page": 1, "limit": 20, "total": 50 }
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-get">GET</span>
+                    <span class="path">/:id/followers</span>
+                </div>
+                <p class="description">Get followers of user :id. Paginated.</p>
+                <div class="sub-section">
+                    <h4>Response (200)</h4>
+                    <pre><code>{
+  "success": true,
+  "users": [...],
+  "pagination": { "page": 1, "limit": 20, "total": 100 }
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method method-get">GET</span>
+                    <span class="path">/:id/check</span>
+                    <span class="badge badge-protected">Protected</span>
+                </div>
+                <p class="description">Check if current user follows the target user.</p>
+                <div class="sub-section">
+                    <h4>Response (200)</h4>
+                    <pre><code>{
+  "success": true,
+  "following": true
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Error Response -->
+        <section class="section">
+            <h2 class="section-title">Error Response</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1rem;">All errors follow a consistent format:</p>
+            <div class="endpoint-card">
+                <pre><code>{
+  "success": false,
+  "message": "User-friendly error message"
+}</code></pre>
+            </div>
+            <p style="color: var(--text-muted); margin-top: 1rem;">Protected routes require: <code>Authorization: Bearer &lt;token&gt;</code></p>
+        </section>
+
+        <footer>
+            <p>Twitter Clone REST API &bull; Node.js &bull; Express &bull; MongoDB</p>
+        </footer>
+    </div>
+</body>
+
+</html>
