@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('path');
 const dotenv = require('dotenv');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
@@ -24,7 +25,7 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-app.use(express.static('public'));
+app.use(express.static(path.join(__dirname, 'public')));
 app.use(
     rateLimit({
         windowMs: 15 * 60 * 1000,
@@ -38,8 +39,6 @@ app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/tweets', tweetRoutes);
 app.use('/api/v1/likes', likeRoutes);
 app.use('/api/v1/follow', followRoutes);
-
-app.use(express.static('public'));
 
 app.use((req, res) => {
     res.status(404).json({ success: false, message: 'Route not found' });
